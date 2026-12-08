@@ -260,3 +260,61 @@ Content-Type: application/json
     "visit_hour": 670
   }
 }
+
+###
+
+# Gate-labelled notices carry an optional "gate" of east, north or west.
+# 7. Expected HTTP 200; open a saved question before preparing a brief.
+POST {{base}}/v1/actions/open-campus-notice-file
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "actor": "lead-reader",
+  "channel": "public-notice",
+  "file": "counter-question-12",
+  "query": {
+    "words": "北园 连廊 公告",
+    "campus": "songlan",
+    "building_hint": "北园 学习楼",
+    "zone_hint": "连廊 206",
+    "visit_hour": 670
+  }
+}
+
+###
+
+# 8. Expected HTTP 200; east exception first, then the guard (north) slot.
+POST {{base}}/v1/actions/prepare-gate-brief
+Content-Type: application/json
+
+{
+  "file": "counter-question-12",
+  "actor": "lead-reader",
+  "turn": 1,
+  "brief": "gate-brief-1",
+  "purpose": "guard",
+  "gate": "east"
+}
+
+###
+
+# 9. Expected HTTP 200; the same brief id retried returns "replayed": true.
+POST {{base}}/v1/actions/issue-gate-brief-copy
+Content-Type: application/json
+
+{
+  "brief": "gate-brief-1",
+  "actor": "lead-reader",
+  "copy": "gate-copy-1"
+}
+
+###
+
+# 10. Expected HTTP 200; read back where the issued copy went.
+POST {{base}}/v1/actions/read-gate-brief-copy
+Content-Type: application/json
+
+{
+  "copy": "gate-copy-1"
+}

@@ -3,7 +3,7 @@ from . import releases
 
 
 def common_record(raw, required):
-    releases.fields(raw, ("heading", "quotation", *required))
+    releases.fields(raw, ("heading", "quotation", *required), ("gate",))
     return {"heading": releases.text(raw["heading"], 150), "quotation": releases.text(raw["quotation"], 1800)}
 
 
@@ -62,6 +62,7 @@ import unicodedata
 
 KINDS = ("announcement", "schedule-correction", "reopened")
 CHANNELS = ("public-notice", "campus-desk")
+GATES = ("east", "north", "west")
 
 
 def _alias(value):
@@ -82,7 +83,8 @@ def validate(raw):
                    "aliases": keys(raw["aliases"], _alias), "zone_id": releases.key(raw["zone_id"]),
                    "zones": keys(raw["zones"], _alias),
                    "window": interval(raw["window"], 0, 8760), "kind": choice(raw["kind"], KINDS),
-                   "notice_number": releases.integer(raw["notice_number"], 1, 1_000_000)}
+                   "notice_number": releases.integer(raw["notice_number"], 1, 1_000_000),
+                   "gate": choice(raw["gate"], GATES) if "gate" in raw else None}
 
 
 def query(raw):
